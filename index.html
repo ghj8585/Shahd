@@ -1465,7 +1465,7 @@ function showBday(done){
 /* ============ ☁️ مفاتيح Supabase (التخزين السحابي للصور) ============
    اتبعي الخطوات في الشرح، وبعدين الصقي هنا:
    url = Project URL      key = anon public key      bucket = اسم الـ bucket (photos) */
-window.SUPABASE_CONFIG = { url: "YOUR_SUPABASE_URL", key: "YOUR_SUPABASE_ANON_KEY", bucket: "photos" };
+window.SUPABASE_CONFIG = { url: "https://jizbbcbvskovcabqtfoz.supabase.co", key: "sb_publishable_DQ68RknoFGg_JsRRQ0F2yQ_htRskwH2", bucket: "photos" };
 window.SB = (() => {
   const C = window.SUPABASE_CONFIG, on = () => !!(C && C.url && C.key && !/YOUR/i.test(C.url + C.key));
   const h = x => Object.assign({ apikey: C.key, Authorization: 'Bearer ' + C.key }, x || {});
