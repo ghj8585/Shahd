@@ -1468,13 +1468,13 @@ function showBday(done){
 window.SUPABASE_CONFIG = { url: "https://jizbbcbvskovcabqtfoz.supabase.co", key: "sb_publishable_DQ68RknoFGg_JsRRQ0F2yQ_htRskwH2", bucket: "photos" };
 window.SB = (() => {
   const C = window.SUPABASE_CONFIG, on = () => !!(C && C.url && C.key && !/YOUR/i.test(C.url + C.key));
-  const h = x => Object.assign({ apikey: C.key, Authorization: 'Bearer ' + C.key }, x || {});
+  const h = x => Object.assign({ apikey: C.key }, /^sb_/.test(C.key) ? {} : { Authorization: 'Bearer ' + C.key }, x || {});
   return {
     on,
     url: path => C.url + '/storage/v1/object/public/' + C.bucket + '/' + path,
     async db(path, o){ o = o || {}; const r = await fetch(C.url + '/rest/v1/' + path, { method: o.method || 'GET', headers: h(Object.assign({ 'Content-Type': 'application/json' }, o.h)), body: o.body ? JSON.stringify(o.body) : undefined, cache: 'no-store' });
-      if (!r.ok) throw new Error('db ' + r.status); return r.status === 204 ? null : r.json().catch(() => null); },
-    async upload(path, blob){ const r = await fetch(C.url + '/storage/v1/object/' + C.bucket + '/' + path, { method: 'POST', headers: h({ 'Content-Type': blob.type || 'image/jpeg', 'x-upsert': 'true', 'cache-control': '31536000' }), body: blob }); if (!r.ok) throw new Error('upload ' + r.status); },
+      if (!r.ok) throw new Error('db ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 120)); return r.status === 204 ? null : r.json().catch(() => null); },
+    async upload(path, blob){ const r = await fetch(C.url + '/storage/v1/object/' + C.bucket + '/' + path, { method: 'POST', headers: h({ 'Content-Type': blob.type || 'image/jpeg', 'x-upsert': 'true', 'cache-control': '31536000' }), body: blob }); if (!r.ok) throw new Error('upload ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 120)); },
     rm: path => fetch(C.url + '/storage/v1/object/' + C.bucket + '/' + path, { method: 'DELETE', headers: h() }).catch(() => {})
   };
 })();
@@ -1789,9 +1789,9 @@ const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.
       try { const blob = await shrink(f), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), path = 'g_' + id + '.jpg';
         await SB.upload(path, blob); await SB.db('gallery_photos', { method: 'POST', h: { Prefer: 'return=minimal' }, body: { id, path } });
         photos.push({ id, path, url: SB.url(path) }); sig = JSON.stringify(photos.map(r => r.id)); ok++; render(); }
-      catch (_) { bad++; }
+      catch (e) { window.__sbErr = e && e.message; bad++; }
     }
-    msg.textContent = bad ? (ok ? 'بعض الصور اترفعت وبعضها لأ، جربي تاني.' : '⚠️ الرفع فشل — راجعي مفاتيح Supabase والسياسات.') : (ok ? 'اترفعت ✅ وهتظهر على كل الأجهزة' : '');
+    msg.textContent = bad ? (ok ? 'بعض الصور اترفعت وبعضها لأ، جربي تاني.' : '⚠️ الرفع فشل (' + (window.__sbErr || '?') + ')') : (ok ? 'اترفعت ✅ وهتظهر على كل الأجهزة' : '');
     if (ok && !bad) setTimeout(() => { if (msg.textContent.startsWith('اترفعت')) msg.textContent = ''; }, 3000);
   };
   render(); load(); setInterval(load, 8000); document.addEventListener('visibilitychange', load);
@@ -2027,7 +2027,7 @@ function confetti(){
   let order = baseOrder.slice(), FT = [];
   /* ===== التخزين السحابي (Supabase): الصور في Storage، والروابط والترتيب في قاعدة البيانات ===== */
   const SUPA = window.SUPABASE_CONFIG, sbOn = () => !!(SUPA && SUPA.url && SUPA.key && !/YOUR/i.test(SUPA.url + SUPA.key));
-  const sbH = (x) => Object.assign({ apikey: SUPA.key, Authorization: 'Bearer ' + SUPA.key }, x || {});
+  const sbH = (x) => Object.assign({ apikey: SUPA.key }, /^sb_/.test(SUPA.key) ? {} : { Authorization: 'Bearer ' + SUPA.key }, x || {});
   async function sbDb(path, o){ o = o || {}; const r = await fetch(SUPA.url + '/rest/v1/' + path, { method: o.method || 'GET', headers: sbH(Object.assign({ 'Content-Type': 'application/json' }, o.h)), body: o.body ? JSON.stringify(o.body) : undefined });
     if (!r.ok) throw new Error('db ' + r.status + ' ' + (await r.text().catch(() => ''))); return r.status === 204 ? null : r.json().catch(() => null); }
   const sbUrl = path => SUPA.url + '/storage/v1/object/public/' + SUPA.bucket + '/' + path;
